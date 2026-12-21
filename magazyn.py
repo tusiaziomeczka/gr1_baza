@@ -3,7 +3,7 @@ import random
 
 
 def generuj_towary(seed=42):
-    """Generuje początkowy stan magazynu."""
+    """Generuje początkowe towary i ich ilości."""
 
     generator = random.Random(seed)
 
@@ -18,7 +18,10 @@ def generuj_towary(seed=42):
         "Worek foliowy"
     ]
 
-    liczby = [generator.randint(5, 50) for _ in nazwy]
+    liczby = [
+        generator.randint(5, 50)
+        for _ in nazwy
+    ]
 
     df = pd.DataFrame({
         "nazwa": nazwy,
@@ -29,17 +32,28 @@ def generuj_towary(seed=42):
 
 
 def przyjecie(df, nazwa, n):
-    """Zwiększa stan towaru lub dodaje nowy towar."""
+    """Dodaje towar lub zwiększa jego stan."""
 
     if not isinstance(n, int) or isinstance(n, bool) or n < 1:
         raise ValueError("Ilość musi być dodatnią liczbą całkowitą.")
 
+    nazwa = nazwa.strip()
+
+    if not nazwa:
+        raise ValueError("Nazwa towaru nie może być pusta.")
+
     nowy_df = df.copy()
 
     if nazwa in nowy_df["nazwa"].values:
-        indeks = nowy_df.index[nowy_df["nazwa"] == nazwa][0]
+
+        indeks = nowy_df.index[
+            nowy_df["nazwa"] == nazwa
+        ][0]
+
         nowy_df.at[indeks, "liczba"] += n
+
     else:
+
         nowy_towar = pd.DataFrame({
             "nazwa": [nazwa],
             "liczba": [n]
@@ -54,23 +68,29 @@ def przyjecie(df, nazwa, n):
 
 
 def wydanie(df, nazwa, n):
-    """Zmniejsza stan magazynowy wybranego towaru."""
+    """Zmniejsza stan magazynowy towaru."""
 
     if not isinstance(n, int) or isinstance(n, bool) or n < 1:
         raise ValueError("Ilość musi być dodatnią liczbą całkowitą.")
 
+    nazwa = nazwa.strip()
+
     nowy_df = df.copy()
 
     if nazwa not in nowy_df["nazwa"].values:
-        raise ValueError("Wybrany towar nie znajduje się w magazynie.")
+        raise ValueError("Nie znaleziono takiego towaru w magazynie.")
 
-    indeks = nowy_df.index[nowy_df["nazwa"] == nazwa][0]
+    indeks = nowy_df.index[
+        nowy_df["nazwa"] == nazwa
+    ][0]
 
     if nowy_df.at[indeks, "liczba"] < n:
-        raise ValueError("Brak wystarczającej ilości towaru w magazynie.")
+        raise ValueError(
+            "Brak wystarczającej ilości towaru w magazynie."
+        )
 
     nowy_df.at[indeks, "liczba"] -= n
 
-    # Towar pozostaje w tabeli również przy stanie 0.
+    # Towar pozostaje w tabeli, nawet gdy jego stan wynosi 0.
 
     return nowy_df
